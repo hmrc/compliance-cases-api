@@ -16,17 +16,30 @@
 
 package services
 
-import connectors.ComplianceCasesConnector
+import connectors.{ComplianceCasesConnector, HipRepaymentCasesConnector}
 import javax.inject.Inject
+import play.api.Configuration
 import play.api.libs.json.JsValue
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse}
 
 import scala.concurrent.{ExecutionContext, Future}
 
-class ComplianceCasesService @Inject()(connector: ComplianceCasesConnector) {
+class ComplianceCasesService @Inject()(
+  connector: ComplianceCasesConnector,
+  hipConnector: HipRepaymentCasesConnector,
+  config: Configuration
+) {
+
+  private val hipRepaymentCasesEnabled = config.get[Boolean]("feature.hip-repayment-cases.enabled")
 
   def createCase(request: JsValue, correlationId: String)
                 (implicit hc: HeaderCarrier, ec: ExecutionContext): Future[Option[HttpResponse]] = {
-    connector.createCase(request, correlationId)
+    val isRepayment = (request \ "case" \ "caseType").as[String] == "Repayment"
+
+    if (hipRepaymentCasesEnabled && isRepayment) {
+      hipConnector.createCase(request, correlationId)
+    } else {
+      connector.createCase(request, correlationId)
+    }
   }
 }

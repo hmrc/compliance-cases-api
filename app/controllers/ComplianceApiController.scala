@@ -51,7 +51,7 @@ class ComplianceApiController @Inject()(
 
     validator.validateAndRetrieveErrors(schema, input) match {
       case None =>
-        logger.info(logMessage("request received passing on to integration framework"))
+        logger.info(logMessage("request received passing on to case creation service"))
         complianceCasesService.createCase(Json.toJson(input), request.correlationId).map(
           maybeResponse => maybeResponse.fold(
             ifEmpty = InternalServerError(Json.toJson[DefaultErrorResponse](ErrorInternalServerError))

@@ -42,12 +42,15 @@ trait WireMockSpec extends BeforeAndAfterEach with BeforeAndAfterAll with GuiceO
 
   val wireMockServer: WireMockServer = new WireMockServer(wireMockConfig().port(wireMockPort))
 
+  def additionalConfig: Map[String, Any] = Map.empty
+
   override implicit lazy val app: Application = GuiceApplicationBuilder()
     .configure(
       "auditing.consumer.baseUri.port" -> wireMockPort,
       "integration-framework.base-url" -> s"http://localhost:$wireMockPort",
       "microservice.services.auth.port" -> s"$wireMockPort"
     )
+    .configure(additionalConfig)
     .build()
 
   override def beforeAll(): Unit = {
